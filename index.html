@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actividad: Creación de Textos - Colegio Escolaris</title>
+    <!-- Cargamos html2canvas para la generación de la imagen -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            /* Identidad Visual - Colegio Escolaris */
+            --orange: #db6015;
+            --yellow: #f7be00;
+            --blue-dark: #244b5a;
+            --red: #993921;
+            --blue-light: #f0f8ff;
+            --white: #ffffff;
+            --text-dark: #333333;
+            --gray-light: #e0e0e0;
+            
+            /* Tipografía */
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--blue-light);
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background-color: var(--blue-dark);
+            color: var(--white);
+            padding: 25px 20px;
+            text-align: center;
+            border-bottom: 5px solid var(--orange);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+            color: var(--yellow);
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        /* Instrucciones */
+        .instructions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .instruction-card {
+            background: var(--blue-light);
+            padding: 20px;
+            border-radius: 8px;
+            border-top: 4px solid var(--orange);
+        }
+
+        .instruction-card h3 {
+            color: var(--blue-dark);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .instruction-card ul {
+            list-style-type: none;
+        }
+
+        .instruction-card ul li {
+            margin-bottom: 8px;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .instruction-card ul li::before {
+            content: "•";
+            color: var(--orange);
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        .important-notice {
+            background-color: #fff3cd;
+            border-left: 5px solid var(--yellow);
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            color: #856404;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Zona de Trabajo */
+        .workspace {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        @media (min-width: 768px) {
+            .workspace {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .editor-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            color: var(--blue-dark);
+        }
+
+        .form-control {
+            padding: 12px;
+            border: 2px solid var(--gray-light);
+            border-radius: 8px;
+            font-family: var(--font-main);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--orange);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 150px;
+            line-height: 1.5;
+        }
+
+        /* Tarjeta Exportable (El PNG final) */
+        .preview-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .exportable-card {
+            background: var(--white);
+            border: 2px solid var(--gray-light);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+            /* Aseguramos que el fondo sea blanco para el PNG */
+            background-color: white; 
+        }
+
+        .exportable-card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 8px;
+            background: linear-gradient(90deg, var(--orange) 0%, var(--yellow) 100%);
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--blue-light);
+            padding-bottom: 15px;
+        }
+
+        .card-school {
+            color: var(--blue-dark);
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+
+        .card-student-name {
+            color: var(--orange);
+            font-size: 1.5rem;
+            font-weight: bold;
+            word-break: break-word;
+        }
+
+        .card-badge {
+            display: inline-block;
+            background: var(--blue-dark);
+            color: var(--white);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .card-body {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--text-dark);
+            white-space: pre-wrap; /* Mantiene los saltos de línea */
+            min-height: 120px;
+            text-align: justify;
+        }
+
+        .card-footer {
+            margin-top: 30px;
+            text-align: right;
+            font-size: 0.8rem;
+            color: gray;
+        }
+
+        /* Botones */
+        .btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .btn-download {
+            background-color: var(--orange);
+            color: var(--white);
+            box-shadow: 0 4px 10px rgba(219, 96, 21, 0.3);
+        }
+
+        .btn-download:hover {
+            background-color: #c25210;
+            transform: translateY(-2px);
+        }
+
+        /* Modal Customizado (Reemplazo de alert) */
+        #custom-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            border-top: 5px solid var(--orange);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .modal-icon { font-size: 3rem; margin-bottom: 15px; }
+        .modal-title { color: var(--blue-dark); margin-bottom: 10px; }
+        .modal-text { margin-bottom: 20px; color: var(--text-dark); }
+        .btn-modal { background: var(--blue-dark); color: var(--white); }
+
+        /* Indicador de carga */
+        #loading {
+            display: none;
+            text-align: center;
+            margin-top: 10px;
+            color: var(--blue-dark);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header class="header">
+            <h1>Actividad Práctica</h1>
+            <p>Redacta tu propio ejemplo de texto</p>
+        </header>
+
+        <div class="content">
+            
+            <div class="important-notice">
+                <span>⚠️</span>
+                <p><strong>¡Atención!</strong> Al terminar tu escrito, debes descargarlo como imagen (PNG) y subir ese archivo a la plataforma del curso para que tu maestra lo pueda calificar.</p>
+            </div>
+
+            <div class="instructions-grid">
+                <div class="instruction-card">
+                    <h3><span>🔍</span> ¿Qué haremos?</h3>
+                    <ul>
+                        <li>Leer e investigar sobre los diferentes tipos de textos.</li>
+                        <li>Elegir uno y crear un ejemplo <strong>original</strong>.</li>
+                        <li>Evita copiar textos ya existentes; usa tu creatividad para generar tus propias ideas.</li>
+                    </ul>
+                </div>
+                <div class="instruction-card">
+                    <h3><span>✍️</span> ¿Cómo lo haremos?</h3>
+                    <ul>
+                        <li>Escoge el tipo de texto que más te interese.</li>
+                        <li>Selecciona un tema que te guste.</li>
+                        <li>Redacta un párrafo original de <strong>entre 5 y 10 líneas</strong>.</li>
+                    </ul>
+                </div>
+                <div class="instruction-card">
+                    <h3><span>📦</span> ¿Qué debo entregar?</h3>
+                    <ul>
+                        <li>Un párrafo bien redactado en el espacio de abajo.</li>
+                        <li>Descargar la imagen final usando el botón naranja.</li>
+                        <li>Subir la imagen generada a la plataforma.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="workspace">
+                <!-- Editor (Formulario) -->
+                <div class="editor-section">
+                    <h3 style="color: var(--blue-dark); border-bottom: 2px solid var(--yellow); padding-bottom: 5px;">Tu Espacio de Trabajo</h3>
+                    
+                    <div class="form-group">
+                        <label for="input-name">1. Tu Nombre Completo:</label>
+                        <input type="text" id="input-name" class="form-control" placeholder="Ej. Ana Pérez">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="input-type">2. Tipo de Texto:</label>
+                        <select id="input-type" class="form-control">
+                            <option value="">-- Selecciona una opción --</option>
+                            <option value="Texto Narrativo">Texto Narrativo</option>
+                            <option value="Texto Descriptivo">Texto Descriptivo</option>
+                            <option value="Texto Expositivo">Texto Expositivo</option>
+                            <option value="Texto Argumentativo">Texto Argumentativo</option>
+                            <option value="Texto Instructivo">Texto Instructivo</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="input-text">3. Redacta tu párrafo (5 a 10 líneas):</label>
+                        <textarea id="input-text" class="form-control" placeholder="Escribe aquí tu texto original..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Vista Previa Exportable -->
+                <div class="preview-section">
+                    <h3 style="color: var(--blue-dark); border-bottom: 2px solid var(--yellow); padding-bottom: 5px;">Vista Previa (Tu Tarea)</h3>
+                    
+                    <div class="exportable-card" id="tarjeta-exportable">
+                        <div class="card-header">
+                            <div class="card-school">Colegio Escolaris</div>
+                            <div class="card-student-name" id="preview-name">Nombre del Estudiante</div>
+                            <div class="card-badge" id="preview-type">Tipo de Texto</div>
+                        </div>
+                        <div class="card-body" id="preview-text">
+                            Aquí aparecerá tu texto a medida que vayas escribiendo. ¡Asegúrate de revisar tu ortografía antes de descargar!
+                        </div>
+                        <div class="card-footer">
+                            Actividad Lección 10 - Comunicación y Lenguaje
+                        </div>
+                    </div>
+
+                    <button class="btn btn-download" onclick="generarImagen()">
+                        <span>📥</span> Descargar mi texto en PNG
+                    </button>
+                    <div id="loading">Generando imagen, por favor espera...</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Custom Modal para Validaciones y Mensajes -->
+    <div id="custom-modal">
+        <div class="modal-content">
+            <div id="modal-icon" class="modal-icon">⚠️</div>
+            <h2 id="modal-title" class="modal-title">Atención</h2>
+            <p id="modal-text" class="modal-text">Mensaje aquí</p>
+            <button class="btn btn-modal" onclick="cerrarModal()">Entendido</button>
+        </div>
+    </div>
+
+    <script>
+        // Referencias a los elementos del DOM
+        const inputName = document.getElementById('input-name');
+        const inputType = document.getElementById('input-type');
+        const inputText = document.getElementById('input-text');
+        
+        const previewName = document.getElementById('preview-name');
+        const previewType = document.getElementById('preview-type');
+        const previewText = document.getElementById('preview-text');
+        const cardElement = document.getElementById('tarjeta-exportable');
+        const loadingDiv = document.getElementById('loading');
+
+        // Referencias del Modal
+        const modal = document.getElementById('custom-modal');
+        const modalIcon = document.getElementById('modal-icon');
+        const modalTitle = document.getElementById('modal-title');
+        const modalText = document.getElementById('modal-text');
+
+        // Actualización en tiempo real de la vista previa
+        inputName.addEventListener('input', (e) => {
+            previewName.textContent = e.target.value.trim() !== '' ? e.target.value : 'Nombre del Estudiante';
+        });
+
+        inputType.addEventListener('change', (e) => {
+            previewType.textContent = e.target.value !== '' ? e.target.value : 'Tipo de Texto';
+        });
+
+        inputText.addEventListener('input', (e) => {
+            previewText.textContent = e.target.value.trim() !== '' ? e.target.value : 'Aquí aparecerá tu texto a medida que vayas escribiendo. ¡Asegúrate de revisar tu ortografía antes de descargar!';
+        });
+
+        // Funciones del Modal
+        function mostrarModal(titulo, texto, icono, colorBorde) {
+            modalTitle.textContent = titulo;
+            modalText.innerHTML = texto;
+            modalIcon.textContent = icono;
+            document.querySelector('.modal-content').style.borderTopColor = colorBorde;
+            modal.style.display = 'flex';
+        }
+
+        function cerrarModal() {
+            modal.style.display = 'none';
+        }
+
+        // Función para validar y generar la imagen
+        function generarImagen() {
+            const nombre = inputName.value.trim();
+            const tipo = inputType.value;
+            const texto = inputText.value.trim();
+
+            // Validaciones
+            if (nombre === '') {
+                mostrarModal('Falta tu nombre', 'Por favor, escribe tu nombre completo para que la maestra sepa de quién es el trabajo.', '👤', 'var(--orange)');
+                inputName.focus();
+                return;
+            }
+
+            if (tipo === '') {
+                mostrarModal('Elige un tipo', 'Por favor, selecciona qué tipo de texto vas a redactar en el menú desplegable.', '📋', 'var(--orange)');
+                inputType.focus();
+                return;
+            }
+
+            // Validación simple de longitud (5 líneas aprox = 100 caracteres mínimo)
+            if (texto.length < 100) {
+                mostrarModal('Texto muy corto', 'Recuerda que tu texto debe tener entre <strong>5 y 10 líneas</strong>. Intenta desarrollar un poco más tu idea.', '✍️', 'var(--red)');
+                inputText.focus();
+                return;
+            }
+
+            // Iniciar proceso de captura
+            loadingDiv.style.display = 'block';
+            
+            // Usamos html2canvas para tomar "foto" al div de la tarjeta
+            html2canvas(cardElement, {
+                scale: 2, // Mayor calidad (retina)
+                backgroundColor: '#ffffff', // Fondo blanco garantizado
+                useCORS: true 
+            }).then(canvas => {
+                // Crear un enlace temporal para descargar la imagen
+                const link = document.createElement('a');
+                // Nombre del archivo personalizado
+                const nombreArchivo = nombre.replace(/\s+/g, '_') + '_Texto.png';
+                link.download = nombreArchivo;
+                link.href = canvas.toDataURL('image/png');
+                
+                // Simular clic para descargar
+                link.click();
+                
+                // Ocultar cargando y mostrar éxito
+                loadingDiv.style.display = 'none';
+                mostrarModal('¡Descarga Exitosa!', 'Tu texto se ha guardado como imagen.<br><br><strong>Recuerda buscarla en tu carpeta de Descargas y subirla a la plataforma del curso para ser calificado.</strong>', '✅', '#4CAF50');
+                
+            }).catch(err => {
+                loadingDiv.style.display = 'none';
+                mostrarModal('Error', 'Hubo un problema al generar la imagen. Intenta desde una computadora o revisa tu navegador.', '❌', 'var(--red)');
+                console.error("Error en html2canvas: ", err);
+            });
+        }
+    </script>
+</body>
+</html>
